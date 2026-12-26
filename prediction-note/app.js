@@ -155,7 +155,7 @@
   function home(root) {
     const due = S.notes.filter(n => status(n) === "due").sort((a, b) => a.dueAt - b.dueAt);
     const open = S.notes.filter(n => status(n) === "open").sort((a, b) => a.dueAt - b.dueAt);
-    const l = list(), stale = C.staleSymbols(l, today());
+    const l = list(), asked = (S.docs.quotes && S.docs.quotes.ask) || {}, stale = C.staleSymbols(l, today()).filter(k => !asked[k]);
     const blank = S.notes.filter(n => !n.example && n.review && n.review.verdict && !(n.reflection && (n.reflection.lesson || n.reflection.mine)));
     if (!S.notes.length && !l.length) {
       root.append(el("div", { class: "todo" }, el("h1", { text: "내 투자 판단이 맞았는지, 숫자로 남겨 보세요" }),
@@ -175,6 +175,8 @@
       const old = l.filter(h => h.lastDate).map(h => h.lastDate).sort()[0];
       jobs.push([`시세가 오래된 종목 ${stale.length}개`, S.busy || (old ? `가장 오래된 가격은 ${dayS(old)} 종가예요` : "아직 가격이 없는 종목이 있어요"), btn(S.busy ? "찾는 중" : "시세 찾기", () => refresh(), "btn", { disabled: !!S.busy })]);
     }
+    const ask = Object.keys((S.docs.quotes && S.docs.quotes.ask) || {}).map(k => l.find(h => h.symbol === k)).filter(Boolean);
+    if (ask.length) jobs.push([`가격이 많이 달라진 종목 ${ask.length}개`, `${ask.map(h => h.name).join(", ")}: 맞는지 봐 주세요`, el("a", { class: "btn", href: "#stocks" }, "확인하기")]);
     if (blank.length) jobs.push([`돌아보지 않은 결과 ${blank.length}개`, blank[0].target || "", el("a", { class: "btn", href: "#n-" + blank[0].id }, "교훈 적기")]);
     root.append(el("div", { class: "todo" }, el("h1", { text: jobs.length ? `지금 할 일 ${jobs.length}개` : "오늘은 할 일이 없어요" }),
       jobs.length ? el("ul", {}, jobs.map(([t, s, a]) => el("li", {}, el("span", {}, el("b", { text: t }), s ? el("small", { text: s }) : null), a)))

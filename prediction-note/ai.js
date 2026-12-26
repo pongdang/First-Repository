@@ -42,7 +42,7 @@ JSON 객체 하나만 답하라:
   async function quotes(list, withFx, signal) {
     need();
     return sample.json(`다음 종목마다 오늘(${today()}) 기준으로 가장 최근 정규장 종가를 찾아라. ${WEB}
-종목마다 따로 검색하라. 최근 30일 안의 종가를 찾지 못한 종목은 결과에서 빼라. 장중가, 시간외 가격, 목표가는 쓰지 마라.
+종목마다 따로 검색하라. "코드 stock price history 날짜 close"처럼 일별 종가표가 있는 페이지(stockanalysis.com, Yahoo Finance, 회사 IR)를 먼저 찾고, 뉴스 기사는 그다음에 써라. 조기 폐장일의 마감가도 정규장 종가다. 최근 30일 안의 종가를 찾지 못한 종목은 결과에서 빼라. 장중가, 시간외 가격, 목표가는 쓰지 마라.
 
 ${list.map(h => `- ${h.symbol} (${h.name}, ${h.currency})`).join("\n")}${withFx ? "\n- KRW=X (원/달러 환율, 1달러에 몇 원인지, 통화 KRW)" : ""}
 
